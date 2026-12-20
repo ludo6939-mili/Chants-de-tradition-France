@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chants Militaires & Traditions — L. Gaud</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Chants Militaires & Traditions</h1>
+      <p class="subtitle">Patrimoine chanté, Arme des Transmissions, Promotion EAT 93/12 & Glossaire</p>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="container nav-buttons">
+      <button class="nav-btn active" data-tab="chants">Chants Militaires</button>
+      <button class="nav-btn" data-tab="transmissions">Transmissions & 42e RT</button>
+      <button class="nav-btn" data-tab="promo">Promo EAT 93/12</button>
+      <button class="nav-btn" data-tab="humour">Humour & Traditions</button>
+      <button class="nav-btn" data-tab="glossaire">Glossaire (GAMMAARAFGATP)</button>
+      <button class="nav-btn" data-tab="ressources">Ressources & Contact</button>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- SECTION 1 : CHANTS MILITAIRES -->
+    <section id="tab-chants" class="tab-content active">
+      <div class="controls-bar">
+        <input type="text" id="search-chants" placeholder="Rechercher un titre, une parole, une époque..." aria-label="Rechercher un chant">
+        <select id="filter-categorie" aria-label="Filtrer par catégorie">
+          <option value="all">Toutes les catégories</option>
+          <option value="Légion Étrangère">Légion Étrangère</option>
+          <option value="Parachutistes & Commandos">Parachutistes & Commandos</option>
+          <option value="Historique & Révolution">Historique & Révolution</option>
+          <option value="Guerre 14-18 & Poilus">Guerre 14-18 & Poilus</option>
+          <option value="Tradition & Cavalerie">Tradition & Cavalerie</option>
+          <option value="Paillard & Bivouac">Paillard & Bivouac</option>
+        </select>
+      </div>
+
+      <div id="alphabet-bar" class="alphabet-bar"></div>
+      <p id="chants-count" class="count-info"></p>
+
+      <div class="chants-layout">
+        <div id="chants-list" class="chants-list"></div>
+        <article id="chant-detail" class="chant-detail">
+          <div class="placeholder-box">
+            <h3>Sélectionnez un chant dans la liste</h3>
+            <p>Cliquez sur un titre à gauche (ou ci-dessus sur mobile) pour afficher les paroles complètes et son historique.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : TRANSMISSIONS & 42e RT -->
+    <section id="tab-transmissions" class="tab-content">
+      <div id="transmissions-content" class="articles-grid"></div>
+    </section>
+
+    <!-- SECTION 3 : PROMOTION 93/12 -->
+    <section id="tab-promo" class="tab-content">
+      <div id="promo-content" class="articles-grid"></div>
+    </section>
+
+    <!-- SECTION 4 : HUMOUR & TRADITIONS -->
+    <section id="tab-humour" class="tab-content">
+      <div id="humour-content" class="articles-grid"></div>
+    </section>
+
+    <!-- SECTION 5 : GLOSSAIRE -->
+    <section id="tab-glossaire" class="tab-content">
+      <div class="controls-bar">
+        <input type="text" id="search-glossaire" placeholder="Rechercher un sigle (ex: RITA, EAT, GATP...) ou sa définition..." aria-label="Rechercher dans le glossaire">
+      </div>
+      <p id="glossaire-count" class="count-info"></p>
+      <div id="glossaire-list" class="glossaire-grid"></div>
+    </section>
+
+    <!-- SECTION 6 : RESSOURCES & CONTACT -->
+    <section id="tab-ressources" class="tab-content">
+      <div class="card">
+        <h2>Ressources Bibliographiques & Discographiques</h2>
+        <ul class="resource-list">
+          <li><strong>Anthologie du chant militaire français</strong> — Ouvrage de référence sur l'histoire et les partitions des chants de tradition.</li>
+          <li><strong>Chants de la Légion Étrangère</strong> — Enregistrements officiels de la Musique de la Légion Étrangère (MLE).</li>
+          <li><strong>Chants des Parachutistes et Commandos</strong> — Recueils de l'École des Troupes Aéroportées (ETAP).</li>
+          <li><strong>Historique des Transmissions</strong> — Archives du Musée des Transmissions de Cesson-Sévigné.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>À propos & Contact</h2>
+        <p>Site réalisé et maintenu par <strong>L. Gaud</strong> (Promotion EAT 93/12 — Lt Layot-Hillan, 42ème Régiment de Transmissions).</p>
+        <p>Pour proposer un chant, signaler une correction ou échanger : <a href="mailto:l.gaud@free.fr">l.gaud@free.fr</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© Chants Militaires & Traditions — L. Gaud | Hébergé gratuitement sur GitHub Pages</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    // Gestion des onglets
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        navBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Tri alphabétique des chants
+    CHANTS_DATA.sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
+
+    let currentLetter = 'ALL';
+    const chantsListEl = document.getElementById('chants-list');
+    const chantDetailEl = document.getElementById('chant-detail');
+    const searchInput = document.getElementById('search-chants');
+    const categorySelect = document.getElementById('filter-categorie');
+    const countInfoEl = document.getElementById('chants-count');
+
+    // Barre alphabétique
+    const alphabetBar = document.getElementById('alphabet-bar');
+    const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+    letters.forEach(l => {
+      const btn = document.createElement('button');
+      btn.textContent = l === 'ALL' ? 'Tous' : l;
+      btn.className = 'alpha-btn' + (l === 'ALL' ? ' active' : '');
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLetter = l;
+        renderChants();
+      });
+      alphabetBar.appendChild(btn);
+    });
+
+    function renderChants() {
+      const query = searchInput.value.toLowerCase().trim();
+      const cat = categorySelect.value;
+
+      const filtered = CHANTS_DATA.filter(chant => {
+        const matchCat = cat === 'all' || chant.categorie === cat;
+        const firstChar = chant.titre.normalize("NFD").replace(/[\u0300-\u036f]/g, "")[0].toUpperCase();
+        const matchLetter = currentLetter === 'ALL' || firstChar === currentLetter;
+        const matchQuery = !query ||
+          chant.titre.toLowerCase().includes(query) ||
+          chant.paroles.toLowerCase().includes(query) ||
+          (chant.historique && chant.historique.toLowerCase().includes(query));
+        return matchCat && matchLetter && matchQuery;
+      });
+
+      countInfoEl.textContent = `${filtered.length} chant(s) affiché(s)`;
+      chantsListEl.innerHTML = '';
+
+      filtered.forEach(chant => {
+        const item = document.createElement('div');
+        item.className = 'chant-item';
+        item.innerHTML = `
+          <strong>${chant.titre}</strong>
+          <span class="badge">${chant.categorie}</span>
+        `;
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.chant-item').forEach(i => i.classList.remove('selected'));
+          item.classList.add('selected');
+          showChantDetail(chant);
+        });
+        chantsListEl.appendChild(item);
+      });
+    }
+
+    function showChantDetail(chant) {
+      chantDetailEl.innerHTML = `
+        <div class="chant-header">
+          <span class="badge">${chant.categorie}</span>
+          <h2>${chant.titre}</h2>
+        </div>
+        ${chant.historique ? `<div class="historique-box"><strong>Historique & contexte :</strong> ${chant.historique}</div>` : ''}
+        <pre class="paroles">${chant.paroles}</pre>
+      `;
+      if (window.innerWidth < 800) {
+        chantDetailEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    searchInput.addEventListener('input', renderChants);
+    categorySelect.addEventListener('change', renderChants);
+    renderChants();
+
+    // Rendu des sections articles (Transmissions, Promo, Humour)
+    function renderArticles(dataArray, containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = dataArray.map(art => `
+        <article class="card">
+          <h2>${art.titre}</h2>
+          ${art.sousTitre ? `<p class="card-subtitle">${art.sousTitre}</p>` : ''}
+          <div class="card-body">${art.contenu}</div>
+        </article>
+      `).join('');
+    }
+
+    renderArticles(TRANSMISSIONS_DATA, 'transmissions-content');
+    renderArticles(PROMO_DATA, 'promo-content');
+    renderArticles(HUMOUR_DATA, 'humour-content');
+
+    // Rendu du Glossaire
+    const searchGloss = document.getElementById('search-glossaire');
+    const glossListEl = document.getElementById('glossaire-list');
+    const glossCountEl = document.getElementById('glossaire-count');
+
+    function renderGlossaire() {
+      const q = searchGloss.value.toLowerCase().trim();
+      const filtered = GLOSSAIRE_DATA.filter(g =>
+        g.sigle.toLowerCase().includes(q) || g.definition.toLowerCase().includes(q)
+      );
+      glossCountEl.textContent = `${filtered.length} sigle(s) trouvé(s)`;
+      glossListEl.innerHTML = filtered.map(g => `
+        <div class="gloss-item">
+          <span class="gloss-sigle">${g.sigle}</span>
+          <span class="gloss-def">${g.definition}</span>
+        </div>
+      `).join('');
+    }
+
